@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bitácora</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#14171A; --surface:#1C2126; --surface-2:#242A30; --border:#333A41;
+  --ink:#E8E6E1; --ink-dim:#8B9199; --ink-faint:#565D64;
+  --brass:#C9A227; --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;}
+body{padding-bottom:84px;min-height:100vh;}
+h1,h2{font-family:'Space Grotesk',sans-serif;margin:0;font-weight:600;}
+.mono{font-family:'JetBrains Mono',monospace;}
+button{font-family:inherit;cursor:pointer;}
+input,select{font-family:inherit;}
+.container{max-width:520px;margin:0 auto;}
+.hidden{display:none !important;}
+
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+#gate .box{width:100%;max-width:320px;text-align:center;}
+#gate input{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--ink);font-size:16px;text-align:center;margin:16px 0;}
+#gate button{width:100%;padding:13px;border-radius:10px;border:none;background:var(--brass);color:#14171A;font-weight:700;font-size:14px;}
+#gate .err{color:#C1502E;font-size:12px;min-height:16px;}
+
+.app-header{padding:22px 18px 14px;display:flex;align-items:baseline;justify-content:space-between;}
+.app-header h1{font-size:22px;}
+.app-header .date{font-size:12px;color:var(--ink-dim);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em;}
+
+.track-wrap{padding:0 18px 18px;}
+.track-label{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;margin-bottom:6px;}
+.track{position:relative;height:34px;background:var(--surface);border-radius:8px;overflow:hidden;border:1px solid var(--border);}
+.track .plan{position:absolute;top:2px;bottom:2px;border:1.5px dashed var(--ink-faint);border-radius:4px;}
+.track .real{position:absolute;top:6px;bottom:6px;border-radius:4px;opacity:.9;}
+.track .now{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);}
+.track-ticks{display:flex;justify-content:space-between;margin-top:4px;}
+.track-ticks span{font-size:9px;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;}
+
+.section{padding:4px 18px 22px;}
+.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:10px;font-family:'JetBrains Mono',monospace;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.card+.card{margin-top:10px;}
+
+.row{display:flex;align-items:center;justify-content:space-between;}
+.cat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;}
+.cat-chip{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);font-size:13px;font-weight:500;color:var(--ink-dim);text-align:left;}
+.cat-chip .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.cat-chip.active{border-color:currentColor;color:var(--ink);background:var(--surface);}
+
+.tipo-row{display:flex;gap:8px;margin-bottom:12px;}
+.tipo-btn{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink-dim);font-size:13px;}
+.tipo-btn.active{background:var(--brass);border-color:var(--brass);color:#14171A;font-weight:700;}
+
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:11px;color:var(--ink-faint);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;font-family:'JetBrains Mono',monospace;}
+.field input[type=text],.field input[type=number],.field input[type=time],.field input[type=date]{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--ink);font-size:14px;}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink-dim);font-size:13px;}
+.pill.active{background:var(--brass);border-color:var(--brass);color:#14171A;font-weight:600;}
+.btn-primary{width:100%;padding:13px;border-radius:10px;border:none;background:var(--brass);color:#14171A;font-weight:700;font-size:14px;margin-top:4px;}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--ink-dim);border-radius:8px;padding:8px 12px;font-size:12px;width:100%;}
+
+.entry{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.entry:last-child{border-bottom:none;}
+.entry .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.entry .info{flex:1;min-width:0;}
+.entry .title{font-size:14px;font-weight:500;}
+.entry .meta{font-size:11px;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.entry .del{background:none;border:none;color:var(--ink-faint);font-size:16px;padding:4px 8px;}
+.empty{color:var(--ink-faint);font-size:13px;text-align:center;padding:18px 0;}
+
+.habit-row{display:flex;gap:8px;flex-wrap:wrap;}
+.habit-chip{display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);font-size:12px;color:var(--ink-dim);}
+.habit-chip.done{background:#1D4B33;border-color:#2E6B4A;color:#8FD9AE;}
+
+.goal{padding:12px 0;border-bottom:1px solid var(--border);}
+.goal:last-child{border-bottom:none;}
+.goal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;}
+.goal-title{font-size:14px;font-weight:600;}
+.goal-cat{font-size:10px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.goal-bar-bg{height:6px;background:var(--surface-2);border-radius:4px;overflow:hidden;margin-bottom:8px;}
+.goal-bar-fill{height:100%;border-radius:4px;}
+.goal-actions{display:flex;gap:6px;}
+.goal-actions button{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink);font-size:15px;}
+.goal.done{opacity:.5;}
+.goal.done .goal-title{text-decoration:line-through;}
+.goal-progress-txt{font-size:12px;color:var(--ink-dim);font-family:'JetBrains Mono',monospace;}
+.goal-bottom{display:flex;justify-content:space-between;align-items:center;}
+
+.sum-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.sum-label{width:100px;font-size:12px;color:var(--ink-dim);flex-shrink:0;}
+.sum-bar-bg{flex:1;height:8px;background:var(--surface-2);border-radius:4px;position:relative;}
+.sum-bar-plan{position:absolute;top:-2px;bottom:-2px;left:0;border:1px dashed var(--ink-faint);border-radius:4px;}
+.sum-bar-fill{height:100%;border-radius:4px;}
+.sum-val{width:70px;text-align:right;font-size:11px;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+.streak-box{display:flex;gap:10px;}
+.streak-item{flex:1;background:var(--surface-2);border-radius:10px;padding:12px;text-align:center;}
+.streak-num{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--brass);}
+.streak-txt{font-size:10px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+.habit-grid{display:grid;grid-template-columns:70px repeat(7,1fr);align-items:center;gap:4px;margin-bottom:16px;}
+.habit-grid .hd{font-size:10px;text-align:center;color:var(--ink-faint);}
+.habit-grid .hn{font-size:12px;}
+.habit-grid .hc{text-align:center;color:#8FD9AE;font-size:13px;}
+
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(28,33,38,.92);backdrop-filter:blur(10px);border-top:1px solid var(--border);display:flex;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:4px;max-width:520px;margin:0 auto;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--ink-faint);padding:8px 4px;border-radius:10px;font-size:10px;}
+.tab.active{color:var(--brass);}
+.loading{text-align:center;padding:60px 20px;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;font-size:13px;}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <h1 style="margin-bottom:8px;">Bitácora</h1>
+    <div style="color:var(--ink-dim);font-size:13px;">Acceso privado</div>
+    <input type="password" id="pw-input" placeholder="Contraseña" autocomplete="off">
+    <div class="err" id="pw-err"></div>
+    <button id="pw-btn">Entrar</button>
+  </div>
+</div>
+
+<div id="main" class="hidden">
+<div class="container">
+  <div class="app-header">
+    <div>
+      <h1>Bitácora</h1>
+      <div class="date" id="today-label">—</div>
+    </div>
+    <button class="btn-ghost" id="export-btn" style="width:auto;padding:8px 12px;">Exportar</button>
+  </div>
+
+  <div class="track-wrap">
+    <div class="track-label"><span>CARRIL DEL DÍA</span><span id="track-total"></span></div>
+    <div class="track" id="track"></div>
+    <div class="track-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  </div>
+
+  <div id="loading" class="loading">cargando bitácora…</div>
+
+  <div id="app" class="hidden">
+    <div id="tab-hoy" class="tab-content">
+      <div class="section">
+        <div class="section-title">Laboral</div>
+        <div class="card">
+          <div class="row">
+            <span style="font-size:13px;">Hora de salida hoy</span>
+            <input type="time" id="laboral-salida" style="width:110px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--ink);">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Hábitos de hoy</div>
+        <div class="card"><div class="habit-row" id="habits-today"></div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Registrar actividad</div>
+        <div class="card">
+          <div class="cat-row" id="cat-picker"></div>
+          <div class="tipo-row" id="tipo-picker">
+            <button class="tipo-btn active" data-tipo="plan">Plan</button>
+            <button class="tipo-btn" data-tipo="real">Real</button>
+          </div>
+          <div class="field"><label>¿Qué hiciste / harás?</label><input type="text" id="activity-input" placeholder="Ej. Prep. diapositivas IDAT"></div>
+          <div class="field"><label>Duración</label>
+            <div class="pill-row" id="duration-picker">
+              <button class="pill" data-min="15">15 min</button>
+              <button class="pill" data-min="30">30 min</button>
+              <button class="pill active" data-min="60">1 h</button>
+              <button class="pill" data-min="90">1.5 h</button>
+              <button class="pill" data-min="120">2 h</button>
+            </div>
+          </div>
+          <div class="field"><label>Hora de inicio</label><input type="time" id="start-time-input"></div>
+          <button class="btn-primary" id="save-entry-btn">Guardar registro</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Hoy</div>
+        <div class="card"><div id="entries-list"></div></div>
+      </div>
+    </div>
+
+    <div id="tab-metas" class="tab-content hidden">
+      <div class="section">
+        <div class="section-title">Nueva meta de la semana</div>
+        <div class="card">
+          <div class="cat-row" id="goal-cat-picker"></div>
+          <div class="tipo-row" id="goal-tipo-picker">
+            <button class="tipo-btn active" data-tipo="repetible">Repetible</button>
+            <button class="tipo-btn" data-tipo="unica">Entrega única</button>
+          </div>
+          <div class="field"><label>Meta</label><input type="text" id="goal-title-input" placeholder="Ej. Correr 3 veces esta semana"></div>
+          <div class="field" id="goal-target-wrap"><label>Veces a lograr</label><input type="number" id="goal-target-input" min="1" value="3"></div>
+          <button class="btn-primary" id="save-goal-btn">Crear meta</button>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Semana actual</div>
+        <div class="card"><div id="goals-list"></div></div>
+      </div>
+    </div>
+
+    <div id="tab-resumen" class="tab-content hidden">
+      <div class="section">
+        <div class="section-title">Últimos 7 días · plan vs. real</div>
+        <div class="card" id="summary-bars"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">Hábitos de la semana</div>
+        <div class="card"><div class="habit-grid" id="habit-grid"></div></div>
+      </div>
+      <div class="section">
+        <div class="section-title">Constancia</div>
+        <div class="streak-box">
+          <div class="streak-item"><div class="streak-num" id="streak-days">0</div><div class="streak-txt">días seguidos<br>con registro</div></div>
+          <div class="streak-item"><div class="streak-num" id="goals-done">0</div><div class="streak-txt">metas<br>cumplidas</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="tabbar" class="tabbar hidden">
+  <button class="tab active" data-tab="hoy">Hoy</button>
+  <button class="tab" data-tab="metas">Metas</button>
+  <button class="tab" data-tab="resumen">Resumen</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
